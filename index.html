@@ -284,7 +284,6 @@ function chk(){
 function dn(){
  var w=$("dn");w.textContent="";
  w.append(el("h1","t","Order placed"),el("p","sub","Your order number"));w.appendChild(el("div","ono","#"+last.no));
- w.appendChild(el("p","sub","One last step: send your order to Aura so we can confirm it with you. We’ll also email you a confirmation with your invoice."));
  var d=el("div","inv");d.id="inv";
  var hd=el("div","hd"),L=el("div"),R=el("div");R.style.textAlign="right";
  L.append(el("h3",0,"AURA"),el("small",0,"Feel it."));R.append(el("div",0,"Invoice #"+last.no),el("small",0,last.date));hd.append(L,R);d.appendChild(hd);
@@ -297,12 +296,7 @@ function dn(){
  d.appendChild(el("small",0,"Order status: awaiting confirmation from the AURA team."));
  var ft=el("p");ft.style.cssText="margin:16px 0 0;font-size:13px;color:#555";ft.textContent="AURA · +"+WHATSAPP+" · "+EMAIL+" · @aurafeelit";d.appendChild(ft);
  w.appendChild(d);
- w.appendChild(el("pre",0,last.txt));
- var row=el("div","row"),wa=el("a","btn wa","Send on WhatsApp");wa.href="https://wa.me/"+WHATSAPP+"?text="+encodeURIComponent(last.txt);wa.target="_blank";wa.rel="noopener";
- var ml=el("a","btn ghost","Send by email");ml.href="mailto:"+EMAIL+"?subject="+encodeURIComponent("Aura order #"+last.no+" - "+last.name)+"&body="+encodeURIComponent(last.txt);
- var pr=el("button","btn ghost","Print / save invoice");pr.type="button";pr.onclick=function(){window.print()};
- var cp=el("button","btn ghost","Copy order");cp.type="button";cp.onclick=function(){(navigator.clipboard?navigator.clipboard.writeText(last.txt):Promise.reject()).then(function(){cp.textContent="Copied"},function(){cp.textContent="Select the text above"})};
- var sh=el("a","btn ghost","Keep shopping");sh.href="#shop";row.append(wa,ml,pr,cp,sh);w.appendChild(row)}
+}
 function pol(){
  var w=$("pol");w.textContent="";w.append(el("h1","t","Policies"),el("p","sub","How shipping, exchanges, payment and care work at Aura."));
  POL.forEach(function(p,i){var d=el("details"),s=el("summary");s.append(el("span",0,p[0]));var a=el("span","ar",p[1]);a.lang="ar";s.appendChild(a);d.appendChild(s);
