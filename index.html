@@ -128,8 +128,11 @@ h1.t,h2{font-family:var(--display);font-weight:800;font-size:clamp(34px,5.5vw,62
 form{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 label{display:flex;flex-direction:column;gap:6px;font-size:15px;color:var(--mist)}
 .full{grid-column:1/-1}
-input,textarea{font:inherit;font-weight:400;color:var(--snow);background:var(--coal);border:1px solid var(--slate);border-radius:18px;padding:13px 16px;width:100%}
+input,textarea,select{font:inherit;font-weight:400;color:var(--snow);background:var(--coal);border:1px solid var(--slate);border-radius:18px;padding:13px 16px;width:100%}
 textarea{min-height:90px;resize:vertical}
+select{appearance:none;-webkit-appearance:none;cursor:pointer;padding-right:42px;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'><path d='M1 1l5 5 5-5' fill='none' stroke='%23f8f9fb' stroke-width='1.6' stroke-linecap='round'/></svg>");background-repeat:no-repeat;background-position:right 16px center}
+select option{background:var(--coal);color:var(--snow)}
+input[readonly]{cursor:not-allowed}
 input::placeholder,textarea::placeholder{color:#6b7280}
 .box{background:var(--coal);border:1px solid #1d1f23;border-radius:32px;padding:26px}
 .box .r{display:flex;justify-content:space-between;gap:14px;padding:6px 0;color:var(--fog)}
@@ -177,7 +180,7 @@ footer a{color:var(--snow);text-decoration:none;border-bottom:1px solid var(--sl
 <div class="drawer" id="drawer" role="dialog" aria-modal="true" aria-label="Menu">
 <div class="dh"><svg viewBox="0 0 582 596" fill="#f8f9fb" aria-hidden="true"><use href="#a"/><use href="#s"/></svg><button class="dx" id="dx" type="button" aria-label="Close menu">&times;</button></div>
 <div class="dl"><a href="#home" data-n="home">Home</a><a href="#shop" data-n="shop">Shop Now</a><a href="#contact" data-n="contact">Contact Us</a><a href="#policies" data-n="policies">Policies</a></div>
-<div class="df">Feel it. Wear it. <a href="https://www.tiktok.com/@aurafeelit" target="_blank" rel="noopener">@aurafeelit</a></div>
+<div class="df">Feel it. Wear it. <a href="https://www.tiktok.com/@aurafeelit" target="_blank" rel="noopener">TikTok</a> · <a href="https://www.instagram.com/aurafeeliit/" target="_blank" rel="noopener">Instagram</a></div>
 </div>
 <main>
 <div class="page" id="p-home">
@@ -197,13 +200,15 @@ footer a{color:var(--snow);text-decoration:none;border-bottom:1px solid var(--sl
 </main>
 <footer><svg viewBox="0 0 582 596" fill="#f8f9fb" aria-hidden="true"><use href="#a"/><use href="#s"/></svg>
 <p><a class="pl" href="#policies" style="border-bottom:1px solid var(--slate);text-decoration:none">Policies</a></p>
-<p>Feel it. Wear it. <a href="https://www.tiktok.com/@aurafeelit" target="_blank" rel="noopener">@aurafeelit</a></p></footer>
+<p>Feel it. Wear it. <a href="https://www.tiktok.com/@aurafeelit" target="_blank" rel="noopener">TikTok</a> · <a href="https://www.instagram.com/aurafeeliit/" target="_blank" rel="noopener">Instagram</a></p></footer>
 
 <script>
 (function(){
 var WHATSAPP="201551505193",EMAIL="aurasportswear1@gmail.com",PRICE=325;
 /* Paste the Google Apps Script web app URL (ends with /exec) between the quotes to send every order to the Google Sheet */
-var SHIP=100;
+var GOVS=[["Cairo",110],["Giza",110],["Alexandria",110],["Dakahlia",120],["Sharqia",120],["Qalyubia",120],["KafrElSheikh",120],["Gharbia",120],["Monufia",120],["Beheira",120],["Damietta",120],["PortSaid",120],["Ismailia",120],["Suez",120],["NorthSinai",150],["SouthSinai",150],["RedSea",150],["Matrouh",150],["Fayoum",150],["BeniSuef",150],["Minya",150],["Assiut",150],["Sohag",150],["Qena",150],["Luxor",150],["Aswan",150],["NewValley",150]];
+var SHIPMAP={};GOVS.forEach(function(g){SHIPMAP[g[0]]=g[1]});
+function ship(){var c=form.city;return c&&SHIPMAP.hasOwnProperty(c)?SHIPMAP[c]:null}
 var SHEET_URL="https://script.google.com/macros/s/AKfycbyB3GFhhzdRYvbdWBML-al53ZJeaJJA1lGSg8Hi4mKfMUGOC1ueqK5goy1FhNMjJj6Z7A/exec";
  var SIZES={Ahly:["M","L","XL"],Zamalek:["M","L","XL","2XL"]};
 var CHART="size-chart.webp";
@@ -223,7 +228,7 @@ if(!Array.isArray(cart))cart=[];
 function save(){try{localStorage.setItem("aura_cart",JSON.stringify(cart))}catch(e){}var c=count();$("cnt").textContent=c;$("cnt").style.display=c?"":"none"}
 function count(){return cart.reduce(function(n,i){return n+i.qty},0)}
 function total(){return count()*PRICE}
-function grand(){return total()+SHIP}
+function grand(){return total()+(ship()||0)}
 /* live stock, read from the Google Sheet (Stock tab, Remaining column) */
 var STOCK=null,stockT=0,stockBusy=false,cartNote="",prodUpdate=null,szrows={};
 function left(club,size){if(!STOCK||!STOCK[club]||STOCK[club][size]==null)return null;var n=parseInt(STOCK[club][size],10);return isNaN(n)?null:Math.max(0,n)}
@@ -326,13 +331,13 @@ function cartv(){
   var qb=el("div","qty"),m=el("button",0,"\u2212"),p=el("button",0,"+"),out=el("output",0,String(it.qty));m.type=p.type="button";m.setAttribute("aria-label","Less");p.setAttribute("aria-label","More");
   m.onclick=function(){it.qty=Math.max(1,it.qty-1);save();cartv()};p.onclick=function(){var l=left(it.club,it.size);it.qty=Math.min(l===null?10:Math.min(10,l),it.qty+1);save();cartv()};qb.append(m,out,p);
   r.append(i,mid,qb);w.appendChild(r)});
- var bx=el("div","box");[["Subtotal",total()+" EGP"],["Shipping",SHIP+" EGP"]].forEach(function(r){var d=el("div","r");d.append(el("span",0,r[0]),el("span",0,r[1]));bx.appendChild(d)});
- var s=el("div","sumbox");s.append(el("span",0,"Total"),el("b",0,grand()+" EGP"));bx.appendChild(s);w.appendChild(bx);
+ var bx=el("div","box");var sp=ship();[["Subtotal",total()+" EGP"],["Shipping",sp===null?"Set at checkout (110\u2013150 EGP)":sp+" EGP"]].forEach(function(r){var d=el("div","r");d.append(el("span",0,r[0]),el("span",0,r[1]));bx.appendChild(d)});
+ var s=el("div","sumbox");s.append(el("span",0,sp===null?"Total before shipping":"Total"),el("b",0,(sp===null?total():grand())+" EGP"));bx.appendChild(s);w.appendChild(bx);
  var row=el("div","row");row.style.marginTop="26px";
  var c=el("a","btn","Checkout");c.href="#checkout";var k=el("a","btn ghost","Keep shopping");k.href="#shop";row.append(c,k);w.appendChild(row)}
 
 /* checkout */
-var F=[["name","Full name","name","Your name"],["phone","Phone","tel","01xxxxxxxxx"],["email","Email","email","you@example.com"],["city","Governorate / city","address-level2","Cairo"]];
+var F=[["name","Full name","name","Your name"],["phone","Phone","tel","01xxxxxxxxx"],["email","Email","email","you@example.com"]];
 function lines(){return cart.map(function(i,n){return (n+1)+". "+i.club+" tee, size "+i.size+" \u00d7 "+i.qty+" = "+(i.qty*PRICE)+" EGP"}).join("\n")}
 function chk(){
  var w=$("chk");w.textContent="";
@@ -340,6 +345,11 @@ function chk(){
  var back=el("a","crumb","\u2190 Back to cart");back.href="#cart";w.append(back,el("h1","t","Checkout"));
  var cols=el("div","cols"),f=el("form");f.noValidate=true;
  F.forEach(function(d){var l=el("label",0,d[1]),i=el("input");i.id="f_"+d[0];i.autocomplete=d[2];i.placeholder=d[3];if(d[0]==="phone")i.type="tel";if(d[0]==="email")i.type="email";i.value=form[d[0]]||"";i.oninput=function(){form[d[0]]=i.value};l.appendChild(i);f.appendChild(l)});
+ var lc=el("label",0,"Country"),ci=el("input");ci.id="f_country";ci.value="Egypt";ci.readOnly=true;ci.tabIndex=-1;ci.setAttribute("aria-readonly","true");ci.style.opacity=".7";lc.appendChild(ci);f.appendChild(lc);
+ var lv=el("label",0,"Governorate"),sel=el("select");sel.id="f_city";sel.autocomplete="off";
+ var o0=el("option",0,"Select governorate");o0.value="";sel.appendChild(o0);
+ GOVS.forEach(function(g){var op=el("option",0,g[0]+" \u00b7 "+g[1]+" EGP");op.value=g[0];sel.appendChild(op)});
+ sel.value=SHIPMAP.hasOwnProperty(form.city)?form.city:"";lv.appendChild(sel);f.appendChild(lv);
  var la=el("label","full","Full address"),ta=el("textarea");ta.id="f_addr";ta.autocomplete="street-address";ta.placeholder="Street, building, apartment";ta.value=form.addr||"";ta.oninput=function(){form.addr=ta.value};la.appendChild(ta);
  var ln=el("label","full","Notes (optional)"),ni=el("input");ni.id="f_note";ni.value=form.note||"";ni.oninput=function(){form.note=ni.value};ln.appendChild(ni);
  var er=el("div","err full");er.setAttribute("role","alert");
@@ -348,21 +358,24 @@ function chk(){
  f.append(la,ln,er,lg,bt);
  var sm=el("div","box");sm.appendChild(el("h3",0,"Order summary"));sm.firstChild.style.cssText="font-family:var(--display);margin:0 0 10px";
  cart.forEach(function(i){var r=el("div","r");r.append(el("span",0,i.club+" ("+i.size+") \u00d7 "+i.qty),el("span",0,(i.qty*PRICE)+" EGP"));sm.appendChild(r)});
- [["Subtotal",total()+" EGP"],["Shipping",SHIP+" EGP"]].forEach(function(r){var d=el("div","r");d.append(el("span",0,r[0]),el("span",0,r[1]));sm.appendChild(d)});
- var t=el("div","sumbox");t.append(el("span",0,"Total"),el("b",0,grand()+" EGP"));sm.appendChild(t);
+ var sd=el("div","r");sd.append(el("span",0,"Subtotal"),el("span",0,total()+" EGP"));sm.appendChild(sd);
+ var shR=el("div","r"),shV=el("span");shR.append(el("span",0,"Shipping"),shV);sm.appendChild(shR);
+ var t=el("div","sumbox"),tL=el("span"),tV=el("b");t.append(tL,tV);sm.appendChild(t);
+ function upd(){var x=ship();shV.textContent=x===null?"Select governorate":x+" EGP";tL.textContent=x===null?"Total before shipping":"Total";tV.textContent=(x===null?total():grand())+" EGP"}
+ upd();sel.onchange=function(){form.city=sel.value;upd();er.textContent=""};
  var pay=el("div","pay");pay.append(el("strong",0,"Payment"),el("p",0,"Cash on delivery: you pay when your order arrives."),el("p",0,"Your order is confirmed once the AURA team confirms it with you. For other available payment methods, ask us on WhatsApp."));sm.appendChild(pay);
  f.onsubmit=function(e){e.preventDefault();
   var v=function(k){return (form[k]||"").trim()},m="";
   if(!v("name"))m="Please enter your name.";else if(!/^[0-9+\s-]{8,}$/.test(v("phone")))m="Please enter a valid phone number.";
-  else if(!/^\S+@\S+\.\S+$/.test(v("email")))m="Please enter a valid email.";else if(!v("city")||!v("addr"))m="Please enter your city and full address.";
+  else if(!/^\S+@\S+\.\S+$/.test(v("email")))m="Please enter a valid email.";else if(ship()===null)m="Please choose your governorate.";else if(!v("addr"))m="Please enter your full address.";
   er.textContent=m;if(m)return;
    bt.disabled=true;bt.textContent="Checking stock\u2026";
    loadStock(function(){bt.disabled=false;bt.textContent="Place order";
    if(cartNote){var msg=cartNote;cartNote="";if(!cart.length){cartNote=msg;location.hash="cart";return}chk();var e2=$("chk").querySelector(".err");if(e2)e2.textContent=msg+" Please review your order and place it again.";return}
-  var no=String(10000000+Math.floor(Math.random()*90000000));
-  var txt="New Aura order #"+no+"\n\n"+lines()+"\nSubtotal: "+total()+" EGP\nShipping: "+SHIP+" EGP\nTotal: "+grand()+" EGP\nPayment: Cash on delivery\n\nName: "+v("name")+"\nPhone: "+v("phone")+"\nEmail: "+v("email")+"\nCity: "+v("city")+"\nAddress: "+v("addr")+(v("note")?"\nNotes: "+v("note"):"");
-  if(SHEET_URL){try{fetch(SHEET_URL,{method:"POST",mode:"no-cors",keepalive:true,headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({no:no,name:v("name"),phone:v("phone"),email:v("email"),city:v("city"),addr:v("addr"),note:v("note"),items:cart.map(function(i){return {club:i.club,size:i.size,qty:i.qty}})})}).catch(function(){})}catch(x){}}
-  last={no:no,txt:txt,name:v("name"),v:{name:v("name"),phone:v("phone"),email:v("email"),city:v("city"),addr:v("addr")},items:cart.map(function(i){return {club:i.club,size:i.size,qty:i.qty}}),sub:total(),tot:grand(),date:new Date().toLocaleString("en-GB",{day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"})};cart=[];save();form={};location.hash="done"})};
+  var no=String(10000000+Math.floor(Math.random()*90000000)),sh=ship();
+  var txt="New Aura order #"+no+"\n\n"+lines()+"\nSubtotal: "+total()+" EGP\nShipping: "+sh+" EGP\nTotal: "+grand()+" EGP\nPayment: Cash on delivery\n\nName: "+v("name")+"\nPhone: "+v("phone")+"\nEmail: "+v("email")+"\nCountry: Egypt\nGovernorate: "+v("city")+"\nAddress: "+v("addr")+(v("note")?"\nNotes: "+v("note"):"");
+  if(SHEET_URL){try{fetch(SHEET_URL,{method:"POST",mode:"no-cors",keepalive:true,headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({no:no,name:v("name"),phone:v("phone"),email:v("email"),city:v("city"),country:"Egypt",ship:sh,addr:v("addr"),note:v("note"),items:cart.map(function(i){return {club:i.club,size:i.size,qty:i.qty}})})}).catch(function(){})}catch(x){}}
+  last={no:no,txt:txt,name:v("name"),v:{name:v("name"),phone:v("phone"),email:v("email"),city:v("city"),addr:v("addr")},items:cart.map(function(i){return {club:i.club,size:i.size,qty:i.qty}}),sub:total(),ship:sh,tot:grand(),date:new Date().toLocaleString("en-GB",{day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"})};cart=[];save();form={};location.hash="done"})};
  cols.append(f,sm);w.appendChild(cols)}
 
 /* confirmation */
@@ -373,13 +386,13 @@ function dn(){
  var hd=el("div","hd"),L=el("div"),R=el("div");R.style.textAlign="right";
  L.append(el("h3",0,"AURA"),el("small",0,"Feel it."));R.append(el("div",0,"Invoice #"+last.no),el("small",0,last.date));hd.append(L,R);d.appendChild(hd);
  var b=el("div");b.style.marginBottom="14px";b.appendChild(el("small",0,"Billed to"));
- [last.v.name,last.v.phone,last.v.email,last.v.city+", "+last.v.addr].forEach(function(x){b.appendChild(el("div",0,x))});d.appendChild(b);
+ [last.v.name,last.v.phone,last.v.email,last.v.addr+", "+last.v.city+", Egypt"].forEach(function(x){b.appendChild(el("div",0,x))});d.appendChild(b);
  last.items.forEach(function(i){var r=el("div","r");r.append(el("span",0,i.club+" tee · size "+i.size+" × "+i.qty),el("span",0,(i.qty*PRICE)+" EGP"));d.appendChild(r)});
- [["Subtotal",last.sub+" EGP"],["Shipping",SHIP+" EGP"]].forEach(function(r){var x=el("div","r");x.append(el("span",0,r[0]),el("span",0,r[1]));d.appendChild(x)});
+ [["Subtotal",last.sub+" EGP"],["Shipping",last.ship+" EGP"]].forEach(function(r){var x=el("div","r");x.append(el("span",0,r[0]),el("span",0,r[1]));d.appendChild(x)});
  var tt=el("div","r tot");tt.append(el("span",0,"Total"),el("span",0,last.tot+" EGP"));d.appendChild(tt);
  var pm=el("p");pm.style.margin="14px 0 4px";pm.textContent="Payment: cash on delivery (pay when you receive your order).";d.appendChild(pm);
  d.appendChild(el("small",0,"Order status: awaiting confirmation from the AURA team."));
- var ft=el("p");ft.style.cssText="margin:16px 0 0;font-size:13px;color:#555";ft.textContent="AURA · +"+WHATSAPP+" · "+EMAIL+" · @aurafeelit";d.appendChild(ft);
+ var ft=el("p");ft.style.cssText="margin:16px 0 0;font-size:13px;color:#555";ft.textContent="AURA · +"+WHATSAPP+" · "+EMAIL+" · TikTok @aurafeelit · Instagram @aurafeeliit";d.appendChild(ft);
  w.appendChild(d);
 }
 function pol(){
@@ -394,7 +407,8 @@ function contact(){
  var g=el("div","grid");
  [["WhatsApp","The fastest way to reach us.","+"+WHATSAPP,"https://wa.me/"+WHATSAPP+"?text="+encodeURIComponent("Hi AURA, I have a question."),"Chat on WhatsApp","btn wa"],
   ["Email",EMAIL,"","mailto:"+EMAIL,"Send an email","btn"],
-  ["TikTok","@aurafeelit","","https://www.tiktok.com/@aurafeelit","Open TikTok","btn ghost"]].forEach(function(c){
+  ["TikTok","@aurafeelit","","https://www.tiktok.com/@aurafeelit","Open TikTok","btn ghost"],
+  ["Instagram","@aurafeeliit","","https://www.instagram.com/aurafeeliit/","Open Instagram","btn ghost"]].forEach(function(c){
   var b=el("div","box cbox");b.append(el("h3",0,c[0]),el("p",0,c[2]?c[1]+" "+c[2]:c[1]));
   var a=el("a",c[5],c[4]);a.href=c[3];if(c[3].indexOf("http")===0){a.target="_blank";a.rel="noopener"}b.appendChild(a);g.appendChild(b)});
  w.appendChild(g);
